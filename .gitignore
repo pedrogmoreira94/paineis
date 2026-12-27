@@ -1,0 +1,4 @@
+# Nunca versionar dados em texto puro
+*.xlsx
+*.plain.json
+__pycache__/

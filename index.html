@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#257de0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Painéis</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div id="login"></div>
+  <main id="conteudo" class="wrap oculto">
+    <div class="topo">
+      <div>
+        <h1>Painéis</h1>
+        <p class="muted small">Escolha um painel.</p>
+      </div>
+      <button class="secundario" data-sair>Sair</button>
+    </div>
+    <div class="grade" id="grade"></div>
+  </main>
+
+  <script src="assets/cofre.js"></script>
+  <script src="assets/login.js"></script>
+  <script src="assets/paineis.js"></script>
+  <script>
+    Login.ligarSair();
+    Login.exigir(async () => {
+      const grade = document.getElementById("grade");
+      for (const p of window.PAINEIS) {
+        const a = document.createElement("a");
+        a.className = "card painel-card";
+        a.href = p.href;
+        const ic = document.createElement("div");
+        ic.className = "painel-icone";
+        ic.textContent = p.icone || p.titulo.slice(0, 1);
+        const txt = document.createElement("div");
+        const h = document.createElement("h2");
+        h.textContent = p.titulo;
+        const d = document.createElement("p");
+        d.className = "muted small";
+        d.textContent = p.descricao;
+        txt.append(h, d);
+        a.append(ic, txt);
+        grade.append(a);
+      }
+    });
+  </script>
+</body>
+</html>

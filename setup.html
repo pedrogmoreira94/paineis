@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Configurar senha · Painéis</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="wrap" style="max-width:560px">
+    <h1>Configurar senha</h1>
+    <p class="muted">Esta página roda só no seu navegador. A senha não sai do aparelho e não vai para o repositório.</p>
+
+    <div class="card aviso oculto" id="ja-existe">
+      <p><strong>O site já tem uma senha.</strong></p>
+      <p class="small muted">Se criar outra, o <code>keys.json</code> novo substitui o antigo e a senha antiga para de funcionar. Os dados precisam ser cifrados de novo com a chave nova (é só pedir ao Claude para atualizar o painel).</p>
+    </div>
+
+    <div class="card">
+      <form id="form">
+        <label for="s1">Senha (mínimo 12 caracteres)</label>
+        <input type="password" id="s1" autocomplete="new-password" minlength="12" required>
+        <label for="s2">Repita a senha</label>
+        <input type="password" id="s2" autocomplete="new-password" minlength="12" required>
+        <p class="small muted" style="margin-top:10px">Use uma frase longa que vocês dois lembrem, por exemplo quatro ou cinco palavras sem relação entre si. Quem baixar os arquivos cifrados pode tentar adivinhar a senha sem limite de tentativas, então senha curta não protege.</p>
+        <div class="erro" id="erro" role="alert"></div>
+        <button type="submit" id="gerar">Gerar chaves</button>
+      </form>
+    </div>
+
+    <div class="card oculto" id="pronto">
+      <h2>Chaves prontas</h2>
+      <p>Testei aqui: a senha abre a chave e a chave decifra corretamente.</p>
+      <p><button id="baixar">Baixar keys.json</button></p>
+      <p class="small muted">Depois de baixar, envie o arquivo para a raiz do repositório no GitHub:</p>
+      <ol class="small">
+        <li>Abra o repositório no GitHub.</li>
+        <li>Toque em <strong>Add file</strong> e depois em <strong>Upload files</strong>.</li>
+        <li>Escolha o <code>keys.json</code> baixado (o nome tem que ser exatamente esse).</li>
+        <li>Toque em <strong>Commit changes</strong>.</li>
+      </ol>
+      <p class="small muted">Esse arquivo pode ficar público: ele só tem a chave pública e a chave privada trancada pela senha.</p>
+    </div>
+
+    <p class="rodape"><a href="index.html">Voltar aos painéis</a></p>
+  </main>
+
+  <script src="assets/cofre.js"></script>
+  <script>
+    (async () => {
+      const ITERACOES = 600000;
+      try { await Cofre.carregarChaves(); document.getElementById("ja-existe").classList.remove("oculto"); } catch (e) {}
+
+      if (!window.crypto || !crypto.subtle) {
+        document.getElementById("erro").textContent = "Este navegador não tem a criptografia necessária. Abra a página pelo endereço https.";
+        document.getElementById("gerar").disabled = true;
+        return;
+      }
+
+      let arquivo = null;
+      const form = document.getElementById("form");
+      const erro = document.getElementById("erro");
+      const botao = document.getElementById("gerar");
+
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        erro.textContent = "";
+        const s1 = document.getElementById("s1").value;
+        const s2 = document.getElementById("s2").value;
+        if (s1.length < 12) { erro.textContent = "A senha precisa ter pelo menos 12 caracteres."; return; }
+        if (s1 !== s2) { erro.textContent = "As duas senhas não são iguais."; return; }
+        botao.disabled = true;
+        botao.textContent = "Gerando…";
+        try {
+          const chaves = await Cofre.gerarChaves(s1, ITERACOES);
+          const ok = await Cofre.testarChaves(chaves, s1);
+          if (!ok) throw new Error("teste");
+          arquivo = JSON.stringify(chaves, null, 2) + "\n";
+          document.getElementById("s1").value = "";
+          document.getElementById("s2").value = "";
+          form.closest(".card").classList.add("oculto");
+          document.getElementById("pronto").classList.remove("oculto");
+        } catch (e) {
+          erro.textContent = "Não consegui gerar as chaves neste navegador. Tente no Safari ou no Chrome atualizados.";
+          botao.disabled = false;
+          botao.textContent = "Gerar chaves";
+        }
+      });
+
+      document.getElementById("baixar").addEventListener("click", () => {
+        if (!arquivo) return;
+        const url = URL.createObjectURL(new Blob([arquivo], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "keys.json";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+    })();
+  </script>
+</body>
+</html>

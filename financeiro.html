@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#257de0">
+  <title>Controle Financeiro Pedro</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div id="login"></div>
+  <main id="conteudo" class="wrap oculto">
+    <div class="topo">
+      <a class="voltar" href="index.html">‹ Painéis</a>
+      <button class="secundario" data-sair>Sair</button>
+    </div>
+    <h1>Controle Financeiro Pedro</h1>
+    <p class="muted small" id="subtitulo">Ciclo da fatura, do dia 24 ao dia 23.</p>
+
+    <div id="estado" class="card oculto"></div>
+
+    <div id="painel" class="oculto">
+      <div class="ciclo">
+        <button id="anterior" aria-label="Ciclo anterior">‹</button>
+        <strong id="ciclo-nome"></strong>
+        <button id="proximo" aria-label="Próximo ciclo">›</button>
+      </div>
+
+      <section class="card" id="orcamento"></section>
+      <section class="kpis" id="kpis"></section>
+
+      <section class="card">
+        <h2>Limites por categoria</h2>
+        <p class="muted small">Seu dia a dia e assinaturas, sem parcelas e sem as compras da mãe.</p>
+        <ul class="limites" id="limites"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Parcelas</h2>
+        <ul class="lista" id="parcelas"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Compras para a mãe</h2>
+        <ul class="lista" id="mae"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Lançamentos</h2>
+        <input type="search" id="busca" placeholder="Buscar por local ou categoria" aria-label="Buscar lançamentos">
+        <div class="filtros" id="filtros" style="margin-top:10px"></div>
+        <ul class="lista" id="lancamentos"></ul>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary>Contas fixas e vencimentos</summary>
+          <ul class="lista" id="contas" style="margin-top:8px"></ul>
+        </details>
+      </section>
+
+      <p class="rodape" id="atualizado"></p>
+    </div>
+  </main>
+
+  <script src="assets/cofre.js"></script>
+  <script src="assets/login.js"></script>
+  <script src="assets/financeiro.js"></script>
+  <script>
+    Login.ligarSair();
+    Login.exigir(async (chave) => Financeiro.iniciar(chave));
+  </script>
+</body>
+</html>
